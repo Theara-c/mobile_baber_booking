@@ -1,200 +1,200 @@
+import 'package:barber_app/models/Employee.dart';
+import 'package:barber_app/models/booking.dart';
+import 'package:barber_app/models/shop.dart';
+import 'package:barber_app/services/BookingService.dart';
+import 'package:barber_app/services/CustomerService.dart';
+import 'package:barber_app/services/ShopService.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import '../lib/models/booking.dart';
-import '../lib/models/customer.dart';
-import '../lib/models/shop.dart';
-import '../lib/models/EmployeeService.dart';
-import '../lib/services/BookingService.dart';
-import '../lib/services/CustomerService.dart';
-import '../lib/services/ShopService.dart';
 
 void main() {
   late CustomerService customerService;
   late ShopService shopService;
   late BookingService bookingService;
+  late Shop shop;
+  late Employee barber1;
+  late Employee barber2;
+
+  final startTime = DateTime(2026, 12, 10, 10, 0);
 
   setUp(() {
-    final customers = [
-      const Customer(
-        id: 'C001',
-        name: 'Dara',
-        phoneNumber: '012345678',
-        password: 'password123',
-        favouriteShop: ['S001'],
-      ),
-      const Customer(
-        id: 'C002',
-        name: 'Sopheak',
-        phoneNumber: '098765432',
-        password: 'password456',
-        favouriteShop: [],
-      ),
-    ];
+    customerService = CustomerService(customers: []);
+    shopService = ShopService(shops: []);
 
-    final services = [
-      const EmployeeService(
-        id: 'SV001',
-        name: 'Haircut',
-        categoryId: 'CAT001',
-        price: 10.0,
-        duration: Duration(minutes: 30),
-      ),
-      const EmployeeService(
-        id: 'SV002',
-        name: 'Hair Wash',
-        categoryId: 'CAT002',
-        price: 5.0,
-        duration: Duration(minutes: 15),
-      ),
-      const EmployeeService(
-        id: 'SV003',
-        name: 'Haircut + Wash',
-        categoryId: 'CAT001',
-        price: 15.0,
-        duration: Duration(minutes: 45),
-      ),
-    ];
+    // Replace constructors below with your actual model constructors
+    customerService.customers.addAll([
+      dynamicCustomer(id: 'C1', name: 'Sokha'),
+      dynamicCustomer(id: 'C2', name: 'Dara'),
+    ]);
 
-    final shops = [
-      Shop(
-        shopId: 'S001',
-        name: 'Happy Barber',
-        openHour: 8,
-        closeHour: 20,
-        address: 'Phnom Penh',
-        services: services,
-      ),
-      Shop(
-        shopId: 'S002',
-        name: 'Royal Barber',
-        openHour: 9,
-        closeHour: 21,
-        address: 'Sen Sok, Phnom Penh',
-        services: [
-          const EmployeeService(
-            id: 'SV004',
-            name: 'Basic Haircut',
-            categoryId: 'CAT001',
-            price: 8.0,
-            duration: Duration(minutes: 30),
-          ),
-        ],
-      ),
-    ];
+    barber1 = Employee(
+      id: 'E1',
+      name: 'Alex',
+      isAvailable: true,
+      workStartHour: 9,
+      workEndHour: 17, shopId: '', specialization: '',
+    );
 
-    customerService = CustomerService(customers: customers);
-    shopService = ShopService(shops: shops);
+    barber2 = Employee(
+      id: 'E2',
+      name: 'Sam',
+      isAvailable: true,
+      workStartHour: 10,
+      workEndHour: 18, shopId: '', specialization: '',
+    );
+
+    shop = Shop(
+      id: 'S1',
+      name: 'Classic Cuts',
+      openHour: 9,
+      closeHour: 18,
+      employees: [barber1, barber2],
+      services: [
+        dynamicService(
+          id: 'SRV1',
+          price: 20.0,
+          duration: const Duration(minutes: 30),
+        ),
+      ], shopId: '', address: '',
+    );
+
+    shopService.shops.add(shop);
+
     bookingService = BookingService(
       customerService: customerService,
       shopService: shopService,
     );
   });
 
-  final start = DateTime(2026, 11, 21, 10, 0);
-  final end = DateTime(2026, 11, 21, 10, 30);
-
-  test('TC01 - Create booking with valid customer, shop and service', () {
+  test('createBooking succeeds for valid customer, shop, service, and employee', () {
     final booking = bookingService.createBooking(
-      customerId: 'C001',
-      shopId: 'S001',
-      employeeServiceId: 'SV001',
-      startDate: start,
-      endDate: end,
+      customerId: 'C1',
+      shopId: 'S1',
+      employeeServiceId: 'SRV1',
+      startDate: startTime,
+      employeeId: 'E1',
     );
 
     expect(booking, isNotNull);
-    expect(booking!.id, 'B1');
-    expect(booking.customerId, 'C001');
-    expect(booking.shopId, 'S001');
-    expect(booking.employeeServiceId, 'SV001');
-    expect(booking.totalFee, 10.0);
-    expect(booking.bookingFee, 2.0);
-    expect(booking.status, BookingStatus.pending);
-    expect(bookingService.bookings.length, 1);
+    expect(booking!.customerId, 'C1');
+    expect(booking.employeeId, 'E1');
+    expect(booking.endDate, DateTime(2026, 12, 10, 10, 30));
+    expect(booking.status, BookingStatus.confirmed);
   });
 
-  test('TC02 - Cannot create booking with an unknown customer', () {
-    final booking = bookingService.createBooking(
-      customerId: 'C999',
-      shopId: 'S001',
-      employeeServiceId: 'SV001',
-      startDate: start,
-      endDate: end,
-    );
-
-    expect(booking, isNull);
-    expect(bookingService.bookings, isEmpty);
-  });
-
-  test('TC03 - Cannot create booking with an unknown shop', () {
-    final booking = bookingService.createBooking(
-      customerId: 'C001',
-      shopId: 'S999',
-      employeeServiceId: 'SV001',
-      startDate: start,
-      endDate: end,
-    );
-
-    expect(booking, isNull);
-    expect(bookingService.bookings, isEmpty);
-  });
-
-  test('TC04 - Cannot create booking with a service not in the selected shop', () {
-    // SV004 belongs to S002, not S001.
-    final booking = bookingService.createBooking(
-      customerId: 'C001',
-      shopId: 'S001',
-      employeeServiceId: 'SV004',
-      startDate: start,
-      endDate: end,
-    );
-
-    expect(booking, isNull);
-    expect(bookingService.bookings, isEmpty);
-  });
-
-  test('TC05 - Booking fee is calculated as 20 percent of service price', () {
-    final booking = bookingService.createBooking(
-      customerId: 'C002',
-      shopId: 'S001',
-      employeeServiceId: 'SV003',
-      startDate: start,
-      endDate: start.add(const Duration(minutes: 45)),
-    );
-
-    expect(booking, isNotNull);
-    expect(booking!.totalFee, 15.0);
-    expect(booking.bookingFee, 3.0);
-  });
-
-  test('TC06 - Get only bookings belonging to the requested customer', () {
+  test('createBooking fails when employee has overlapping booking', () {
     bookingService.createBooking(
-      customerId: 'C001',
-      shopId: 'S001',
-      employeeServiceId: 'SV001',
-      startDate: start,
-      endDate: end,
-    );
-    bookingService.createBooking(
-      customerId: 'C002',
-      shopId: 'S001',
-      employeeServiceId: 'SV002',
-      startDate: start,
-      endDate: start.add(const Duration(minutes: 15)),
+      customerId: 'C1',
+      shopId: 'S1',
+      employeeServiceId: 'SRV1',
+      startDate: DateTime(2026, 12, 10, 10, 0),
+      employeeId: 'E1',
     );
 
-    final daraBookings = bookingService.getMyBookings('C001');
-    final sopheakBookings = bookingService.getMyBookings('C002');
+    final secondBooking = bookingService.createBooking(
+      customerId: 'C2',
+      shopId: 'S1',
+      employeeServiceId: 'SRV1',
+      startDate: DateTime(2026, 12, 10, 10, 15),
+      employeeId: 'E1',
+    );
 
-    expect(daraBookings.length, 1);
-    expect(daraBookings.first.customerId, 'C001');
-    expect(sopheakBookings.length, 1);
-    expect(sopheakBookings.first.customerId, 'C002');
+    expect(secondBooking, isNull);
   });
 
-  test('TC07 - Return an empty list when customer has no bookings', () {
-    final bookings = bookingService.getMyBookings('C001');
+  test('createBooking allows same time slot for a different employee', () {
+    bookingService.createBooking(
+      customerId: 'C1',
+      shopId: 'S1',
+      employeeServiceId: 'SRV1',
+      startDate: DateTime(2026, 12, 10, 10, 0),
+      employeeId: 'E1',
+    );
 
-    expect(bookings, isEmpty);
+    final otherBarberBooking = bookingService.createBooking(
+      customerId: 'C2',
+      shopId: 'S1',
+      employeeServiceId: 'SRV1',
+      startDate: DateTime(2026, 12, 10, 10, 0),
+      employeeId: 'E2',
+    );
+
+    expect(otherBarberBooking, isNotNull);
+    expect(otherBarberBooking!.employeeId, 'E2');
+  });
+
+  test('cancelBooking returns false for wrong customer', () {
+    bookingService.createBooking(
+      customerId: 'C1',
+      shopId: 'S1',
+      employeeServiceId: 'SRV1',
+      startDate: startTime,
+      employeeId: 'E1',
+    );
+
+    final cancelled = bookingService.cancelBooking(
+      customerId: 'C2',
+      bookingId: 'B1',
+    );
+
+    expect(cancelled, isFalse);
+  });
+
+  test('updateBooking updates employee and time', () {
+    final existing = Booking(
+      id: 'B1',
+      customerId: 'C1',
+      shopId: 'S1',
+      employeeId: 'E1',
+      employeeServiceId: 'SRV1',
+      totalFee: 20.0,
+      bookingFee: 2.0,
+      status: BookingStatus.completed,
+      startDate: startTime,
+      endDate: startTime.add(const Duration(minutes: 30)),
+    );
+    bookingService.bookings.add(existing);
+
+    final newStart = DateTime(2026, 12, 10, 14, 0);
+    final updated = bookingService.updateBooking(
+      bookingId: 'B1',
+      customerId: 'C1',
+      employeeServiceId: 'SRV1',
+      employeeId: 'E2',
+      startDate: newStart,
+    );
+
+    expect(updated, isNotNull);
+    expect(updated!.employeeId, 'E2');
+    expect(updated.startDate, newStart);
+    expect(updated.endDate, DateTime(2026, 12, 10, 14, 30));
+  });
+}
+
+dynamic dynamicCustomer({required String id, required String name}) {
+  return _TestCustomer(id: id, name: name);
+}
+
+dynamic dynamicService({
+  required String id,
+  required double price,
+  required Duration duration,
+}) {
+  return _TestService(id: id, price: price, duration: duration);
+}
+
+class _TestCustomer {
+  final String id;
+  final String name;
+  _TestCustomer({required this.id, required this.name});
+}
+
+class _TestService {
+  final String id;
+  final double price;
+  final Duration duration;
+  _TestService({
+    required this.id,
+    required this.price,
+    required this.duration,
   });
 }

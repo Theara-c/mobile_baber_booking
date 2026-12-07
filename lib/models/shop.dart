@@ -1,5 +1,6 @@
+import 'package:barber_app/models/Employee.dart';
+
 import 'EmployeeService.dart';
-import 'Employee.dart';
 class Shop {
   final String shopId ;
   final String name;
@@ -16,7 +17,7 @@ class Shop {
     required this.closeHour,
     required this.address,
     List<Employee>? employees,
-    List<EmployeeService>? services,
+    List<EmployeeService>? services, required String id,
   })  : employees = employees ?? [],
         services = services ?? [];
 

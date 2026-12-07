@@ -1,28 +1,30 @@
-enum BookingStatus { pending }
+import 'package:barber_app/generateId.dart';
+
+enum BookingStatus { cancelled, completed, confirmed }
 
 class Booking {
-  static const double feeRate = 0.20;
-    final String shopId;
+  static double feeRate = 0.50;
+  final String shopId;
   final String id;
   final String? employeeId;
   final String customerId;
   final String employeeServiceId;
-  final double bookingFee; 
+  final double bookingFee;
   final double totalFee;
   final BookingStatus status;
   final DateTime startDate;
   final DateTime endDate;
 
-  const Booking({
-    required this.id,
-     this.employeeId,
+  Booking({
+    String? id,
+    this.employeeId,
     required this.customerId,
-    required this.shopId ,
+    required this.shopId,
     required this.employeeServiceId,
     required this.bookingFee,
     required this.totalFee,
     required this.status,
     required this.startDate,
     required this.endDate,
-  });
+  }) : id = id ?? getId();
 }

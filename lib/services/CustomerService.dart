@@ -4,11 +4,11 @@ class CustomerService {
   CustomerService({
     required this.customers,
   });
-  // teanh all user , check phg na
+  // teanh all user
   List<Customer> getAllCustomers() {
     return customers;
   }
-  // teanh customer by id , check 
+  // teanh customer by id  
   Customer? getCustomerById(String customerId) {
     for (var customer in customers) {
       if (customer.id == customerId) {
