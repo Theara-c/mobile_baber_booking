@@ -2,6 +2,7 @@ import 'package:baber_zin_app/data/sample_booking.dart';
 import 'package:baber_zin_app/models/booking.dart';
 import 'package:baber_zin_app/models/menu_item.dart';
 import 'package:baber_zin_app/screens/book_appointment/book_appointment_screen.dart';
+import 'package:baber_zin_app/screens/booking_history/booking_history_screen.dart';
 import 'package:baber_zin_app/screens/booking_services/booking_services_screen.dart';
 import 'package:baber_zin_app/screens/profile/profile_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -78,11 +79,11 @@ final GoRouter appRouter = GoRouter(
     //   },
     // ),
     // // booking history
-    // GoRoute(
-    //   path: '/booking-history',
-    //   name: 'bookingHistory',
-    //   builder: (context, state) => const BookingHistoryScreen(),
-    // ),
+    GoRoute(
+      path: '/booking-history',
+      name: 'bookingHistory',
+      builder: (context, state) => const BookingHistoryScreen(),
+    ),
     // // profile
     GoRoute(
       path: '/profile',
