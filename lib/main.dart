@@ -1,19 +1,38 @@
+
 import 'package:flutter/material.dart';
 
+import 'routes/app_router.dart';
+import 'theme/app_colors.dart';
+
 void main() {
-  runApp(const MyApp());
+  runApp(const TrimlyApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class TrimlyApp extends StatelessWidget {
+  const TrimlyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Demo',      
-      home: const Text( 'Flutter Demo Home Page'),
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      title: 'Trimly',
+
+      routerConfig: appRouter,
+
+      theme: ThemeData(
+        useMaterial3: true,
+        fontFamily: 'Roboto',
+
+        brightness: Brightness.light,
+
+        scaffoldBackgroundColor: kBackground,
+
+        colorScheme: const ColorScheme.light(
+          primary: kAccent,
+          secondary: kSecondary,
+          surface: kSurface,
+        ),
+      ),
     );
   }
 }
-

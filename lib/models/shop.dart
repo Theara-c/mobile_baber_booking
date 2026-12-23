@@ -1,15 +1,15 @@
-import 'package:barber_app/models/Employee.dart';
 
-import 'EmployeeService.dart';
+import 'package:barber_app/models/employee.dart';
+
+import 'menu_item.dart';
 class Shop {
-  final String shopId ;
+  final String shopId;
   final String name;
-  final int openHour; // 0-23
-  final int closeHour; // 0-23
+  final int openHour;
+  final int closeHour;
   final String address;
-  final List<Employee> employees; // composition
-  final List<EmployeeService> services; // composition
-
+  final List<Employee> employees;
+  final List<MenuItem> menuItems;
   Shop({
     required this.shopId,
     required this.name,
@@ -17,8 +17,9 @@ class Shop {
     required this.closeHour,
     required this.address,
     List<Employee>? employees,
-    List<EmployeeService>? services, required String id,
-  })  : employees = employees ?? [],
-        services = services ?? [];
+    List<MenuItem>? menuItems,
+  })  :           
+        employees = employees ?? [],
+        menuItems = menuItems ?? [];
 
 }
