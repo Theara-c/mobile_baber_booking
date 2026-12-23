@@ -1,201 +1,213 @@
-// import 'package:barber_app/models/Employee.dart';
-// import 'package:barber_app/models/booking.dart';
-// import 'package:barber_app/models/shop.dart';
-// import 'package:barber_app/services/booking_service.dart';
-// import 'package:barber_app/services/customer_service.dart';
-// import 'package:barber_app/services/shop_service.dart';
+import 'package:barber_app/models/booking.dart';
+import 'package:barber_app/models/customer.dart';
+import 'package:barber_app/models/employee.dart';
+import 'package:barber_app/models/menu_item.dart';
+import 'package:barber_app/models/shop.dart';
+import 'package:barber_app/services/booking_service.dart';
+import 'package:barber_app/services/customer_service.dart';
+import 'package:barber_app/services/shop_service.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-// import 'package:flutter_test/flutter_test.dart';
+void main() {
+  const barber = Employee(
+    id: 'E1',
+    name: 'Dara',
+    shopId: 'S1',
+    specialization: 'Haircut',
+    workStartHour: 9,
+    workEndHour: 17,
+  );
+  const offBarber = Employee(
+    id: 'E2',
+    name: 'Rithy',
+    shopId: 'S1',
+    specialization: 'Haircut',
+    workStartHour: 9,
+    workEndHour: 17,
+    isAvailable: false,
+  );
 
-// void main() {
-//   late CustomerService customerService;
-//   late ShopService shopService;
-//   late BookingService bookingService;
-//   late Shop shop;
-//   late Employee barber1;
-//   late Employee barber2;
+  late Shop shop;
+  late ShopService shopService;
+  late BookingService service;
 
-//   final startTime = DateTime(2026, 12, 10, 10, 0);
+  // Always in the future, so the tests do not expire
+  final now = DateTime.now();
+  final date = DateTime(now.year, now.month, now.day + 7);
 
-//   setUp(() {
-//     customerService = CustomerService(customers: []);
-//     shopService = ShopService(shops: []);
+  setUp(() {
+    shop = Shop(
+      shopId: 'S1',
+      name: 'Test Shop',
+      openHour: 8,
+      closeHour: 18,
+      address: 'Phnom Penh',
+      employees: [barber, offBarber],
+      menuItems: [
+        MenuItem(
+          id: 'M1',
+          name: 'Haircut',
+          price: 10,
+          duration: const Duration(hours: 1),
+        ),
+        MenuItem(
+          id: 'M2',
+          name: 'Hair colour',
+          price: 25,
+          duration: const Duration(hours: 2),
+        ),
+      ],
+    );
+    shopService = ShopService(shops: [shop]);
+    service = BookingService(
+      shopService: shopService,
+      customerService: CustomerService(
+        customers: [
+          Customer(id: 'P1', name: 'Sok'),
+          Customer(id: 'P2', name: 'Lina'),
+        ],
+      ),
+    );
+  });
 
-//     // Replace constructors below with your actual model constructors
-//     customerService.customers.addAll([
-//       dynamicCustomer(id: 'C1', name: 'Sokha'),
-//       dynamicCustomer(id: 'C2', name: 'Dara'),
-//     ]);
+  Booking? book({
+    String customerId = 'P1',
+    String employeeId = 'E1',
+    String menuItemId = 'M1',
+    TimeSlot time = TimeSlot.tenAM,
+  }) {
+    return service.createBooking(
+      customerId: customerId,
+      shopId: 'S1',
+      employeeServiceId: menuItemId,
+      employeeId: employeeId,
+      bookingDate: date,
+      timeSlot: time,
+    );
+  }
 
-//     barber1 = Employee(
-//       id: 'E1',
-//       name: 'Alex',
-//       isAvailable: true,
-//       workStartHour: 9,
-//       workEndHour: 17, shopId: '', specialization: '',
-//     );
+  Booking? confirm(Booking booking, {String customerId = 'P1'}) {
+    return service.confirmPayment(
+      customerId: customerId,
+      bookingId: booking.id,
+    );
+  }
 
-//     barber2 = Employee(
-//       id: 'E2',
-//       name: 'Sam',
-//       isAvailable: true,
-//       workStartHour: 10,
-//       workEndHour: 18, shopId: '', specialization: '',
-//     );
+  bool cancel(Booking booking, {String customerId = 'P1'}) {
+    return service.cancelBooking(
+      customerId: customerId,
+      bookingId: booking.id,
+    );
+  }
 
-//     shop = Shop(
-//       id: 'S1',
-//       name: 'Classic Cuts',
-//       openHour: 9,
-//       closeHour: 18,
-//       employees: [barber1, barber2],
-//       services: [
-//         dynamicService(
-//           id: 'SRV1',
-//           price: 20.0,
-//           duration: const Duration(minutes: 30),
-//         ),
-//       ], shopId: '', address: '',
-//     );
+  Booking? update(Booking booking, TimeSlot time, {String menuItemId = 'M1'}) {
+    return service.updateBooking(
+      bookingId: booking.id,
+      customerId: 'P1',
+      employeeServiceId: menuItemId,
+      employeeId: 'E1',
+      bookingDate: date,
+      timeSlot: time,
+    );
+  }
 
-//     shopService.shops.add(shop);
+  List<TimeSlot> slots({String menuItemId = 'M1', String employeeId = 'E1'}) {
+    return service.getAvailableTimeSlots(
+      shopId: 'S1',
+      employeeId: employeeId,
+      employeeServiceId: menuItemId,
+      bookingDate: date,
+    );
+  }
 
-//     bookingService = BookingService(
-//       customerService: customerService,
-//       shopService: shopService,
-//     );
-//   });
+  group('createBooking', () {
+    test('normal: creates a pending booking', () {
+      final booking = book()!;
 
-//   test('createBooking succeeds for valid customer, shop, service, and employee', () {
-//     final booking = bookingService.createBooking(
-//       customerId: 'C1',
-//       shopId: 'S1',
-//       employeeServiceId: 'SRV1',
-//       startDate: startTime,
-//       employeeId: 'E1',
-//     );
+      expect(booking.status, BookingStatus.pending);
+      expect(booking.totalFee, 10);
+      expect(booking.endDate, DateTime(date.year, date.month, date.day, 11));
+      expect(service.bookings, hasLength(1));
+    });
 
-//     expect(booking, isNotNull);
-//     expect(booking!.customerId, 'C1');
-//     expect(booking.employeeId, 'E1');
-//     expect(booking.endDate, DateTime(2026, 12, 10, 10, 30));
-//     expect(booking.status, BookingStatus.confirmed);
-//   });
+    test('edge: back-to-back bookings are allowed', () {
+      confirm(book()!);
 
-//   test('createBooking fails when employee has overlapping booking', () {
-//     bookingService.createBooking(
-//       customerId: 'C1',
-//       shopId: 'S1',
-//       employeeServiceId: 'SRV1',
-//       startDate: DateTime(2026, 12, 10, 10, 0),
-//       employeeId: 'E1',
-//     );
+      expect(book(customerId: 'P2', time: TimeSlot.elevenAM), isNotNull);
+    });
 
-//     final secondBooking = bookingService.createBooking(
-//       customerId: 'C2',
-//       shopId: 'S1',
-//       employeeServiceId: 'SRV1',
-//       startDate: DateTime(2026, 12, 10, 10, 15),
-//       employeeId: 'E1',
-//     );
+    test('invalid: overlaps a confirmed booking', () {
+      confirm(book()!);
 
-//     expect(secondBooking, isNull);
-//   });
+      expect(book(customerId: 'P2'), isNull);
+    });
 
-//   test('createBooking allows same time slot for a different employee', () {
-//     bookingService.createBooking(
-//       customerId: 'C1',
-//       shopId: 'S1',
-//       employeeServiceId: 'SRV1',
-//       startDate: DateTime(2026, 12, 10, 10, 0),
-//       employeeId: 'E1',
-//     );
+    test('invalid: before the barber starts work', () {
+      expect(book(time: TimeSlot.eightAM), isNull);
+    });
 
-//     final otherBarberBooking = bookingService.createBooking(
-//       customerId: 'C2',
-//       shopId: 'S1',
-//       employeeServiceId: 'SRV1',
-//       startDate: DateTime(2026, 12, 10, 10, 0),
-//       employeeId: 'E2',
-//     );
+    test('invalid: barber is not available', () {
+      expect(book(employeeId: 'E2'), isNull);
+    });
+  });
 
-//     expect(otherBarberBooking, isNotNull);
-//     expect(otherBarberBooking!.employeeId, 'E2');
-//   });
+  group('getAvailableTimeSlots', () {
+    test('normal: 1 hour service fits from 9 AM to 4 PM', () {
+      expect(slots(), hasLength(8));
+      expect(slots().first, TimeSlot.nineAM);
+      expect(slots().last, TimeSlot.fourPM);
+    });
 
-//   test('cancelBooking returns false for wrong customer', () {
-//     bookingService.createBooking(
-//       customerId: 'C1',
-//       shopId: 'S1',
-//       employeeServiceId: 'SRV1',
-//       startDate: startTime,
-//       employeeId: 'E1',
-//     );
+    test('normal: a confirmed booking removes its slot', () {
+      confirm(book()!);
 
-//     final cancelled = bookingService.cancelBooking(
-//       customerId: 'C2',
-//       bookingId: 'B1',
-//     );
+      expect(slots(), isNot(contains(TimeSlot.tenAM)));
+    });
 
-//     expect(cancelled, isFalse);
-//   });
+    test('edge: a 2 hour service cannot start at 4 PM', () {
+      expect(slots(menuItemId: 'M2').last, TimeSlot.threePM);
+    });
+  });
 
-//   test('updateBooking updates employee and time', () {
-//     final existing = Booking(
-//       id: 'B1',
-//       customerId: 'C1',
-//       shopId: 'S1',
-//       employeeId: 'E1',
-//       employeeServiceId: 'SRV1',
-//       totalFee: 20.0,
-//       bookingFee: 2.0,
-//       status: BookingStatus.completed,
-//       startDate: startTime,
-//       endDate: startTime.add(const Duration(minutes: 30)),
-//     );
-//     bookingService.bookings.add(existing);
+  group('confirmPayment', () {
+    test('normal: pending becomes confirmed', () {
+      expect(confirm(book()!)!.status, BookingStatus.confirmed);
+    });
 
-//     final newStart = DateTime(2026, 12, 10, 14, 0);
-//     final updated = bookingService.updateBooking(
-//       bookingId: 'B1',
-//       customerId: 'C1',
-//       employeeServiceId: 'SRV1',
-//       employeeId: 'E2',
-//       startDate: newStart,
-//     );
+    test('invalid: cannot confirm twice', () {
+      final booking = book()!;
+      confirm(booking);
 
-//     expect(updated, isNotNull);
-//     expect(updated!.employeeId, 'E2');
-//     expect(updated.startDate, newStart);
-//     expect(updated.endDate, DateTime(2026, 12, 10, 14, 30));
-//   });
-// }
+      expect(confirm(booking), isNull);
+    });
+  });
 
-// dynamic dynamicCustomer({required String id, required String name}) {
-//   return _TestCustomer(id: id, name: name);
-// }
+  group('cancelBooking', () {
+    test('normal: cancels a booking', () {
+      expect(cancel(book()!), isTrue);
+      expect(service.bookings.single.status, BookingStatus.cancelled);
+    });
 
-// dynamic dynamicService({
-//   required String id,
-//   required double price,
-//   required Duration duration,
-// }) {
-//   return _TestService(id: id, price: price, duration: duration);
-// }
+    test("invalid: cannot cancel another customer's booking", () {
+      expect(cancel(book()!, customerId: 'P2'), isFalse);
+    });
+  });
 
-// class _TestCustomer {
-//   final String id;
-//   final String name;
-//   _TestCustomer({required this.id, required this.name});
-// }
+  group('updateBooking', () {
+    test('normal: moves a confirmed booking', () {
+      final booking = confirm(book()!)!;
 
-// class _TestService {
-//   final String id;
-//   final double price;
-//   final Duration duration;
-//   _TestService({
-//     required this.id,
-//     required this.price,
-//     required this.duration,
-//   });
-// }
+      expect(update(booking, TimeSlot.twoPM)!.timeSlot, TimeSlot.twoPM);
+    });
+
+    test('edge: does not clash with its own time', () {
+      final booking = confirm(book()!)!;
+
+      expect(update(booking, TimeSlot.tenAM), isNotNull);
+    });
+
+    test('invalid: pending booking cannot be updated', () {
+      expect(update(book()!, TimeSlot.twoPM), isNull);
+    });
+  });
+}

@@ -2,7 +2,7 @@ import 'package:barber_app/models/booking.dart';
 import 'package:barber_app/models/employee.dart';
 import 'package:barber_app/models/menu_item.dart';
 import 'package:barber_app/models/shop.dart';
-import 'package:barber_app/services/app_service.dart';
+// import 'package:barber_app/services/app_service.dart';
 import 'package:barber_app/services/customer_service.dart';
 import 'package:barber_app/services/shop_service.dart';
 
@@ -33,7 +33,7 @@ class BookingService {
     required DateTime bookingDate,
     String? excludeBookingId,
   }) {
-    final shop = appServices.shopService.getShopById(shopId);
+    final shop = shopService.getShopById(shopId);
     if (shop == null) return [];
 
     final employee = _findEmployee(shop, employeeId);
@@ -73,7 +73,7 @@ class BookingService {
     return availableSlots;
   }
 
-  // 1. Create booking
+  //create booking
   Booking? createBooking({
     required String customerId,
     required String shopId,
@@ -87,7 +87,7 @@ class BookingService {
     if (customer == null) return null;
 
     // check shop
-    var shop = appServices.shopService.getShopById(shopId);
+    var shop = shopService.getShopById(shopId);
     if (shop == null) return null;
 
     // find seleted service
@@ -153,7 +153,7 @@ class BookingService {
     return booking;
   }
 
-  // 2. Cancel booking
+  //cancel booking
   bool cancelBooking({
     required String customerId,
     required String bookingId,
@@ -193,7 +193,7 @@ class BookingService {
     return true;
   }
 
-  // 3. Update booking
+  // update booking
   Booking? updateBooking({
     required String bookingId,
     required String customerId,
@@ -217,7 +217,7 @@ class BookingService {
     if (oldBooking.status != BookingStatus.confirmed) return null;
 
     // find original shop
-    var shop = appServices.shopService.getShopById(oldBooking.shopId);
+    var shop = shopService.getShopById(oldBooking.shopId);
     if (shop == null) return null;
 
     // find customer selected service
@@ -316,7 +316,7 @@ class BookingService {
     return paidBooking;
   }
 
-  // 4. Check shop opening and closing time
+  // check shop opening and closing time
   bool _isWithinShopHours(
     Shop shop,
     DateTime startDate,
@@ -340,7 +340,7 @@ class BookingService {
         !endDate.isAfter(shopClose);
   }
 
-  // 5. Find employee by ID
+  // find employee by ID
   Employee? _findEmployee(Shop shop, String employeeId) {
     for (final employee in shop.employees) {
       if (employee.id == employeeId) {
@@ -351,7 +351,7 @@ class BookingService {
     return null;
   }
 
-  // 6. Check employee availability and working hours
+  // check employee working hours
   bool _isEmployeeAvailable(
     Employee employee,
     DateTime startDate,
@@ -387,7 +387,7 @@ class BookingService {
     );
   }
 
-  // 7. Check overlapping bookings
+  // check overlapping bookings
   bool _hasBookingConflict(
     String employeeId,
     DateTime startDate,
