@@ -7,7 +7,6 @@ import 'package:barber_app/screens/book_appointment/widgets/booking_info.dart';
 import 'package:barber_app/screens/book_appointment/widgets/timetable_section.dart';
 import 'package:barber_app/services/app_service.dart';
 import 'package:barber_app/theme/app_colors.dart';
-import 'package:barber_app/widgets/payment_card.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -87,20 +86,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
 
     context.pushNamed(
       'bookingConfirm',
-      extra: {'booking': savedBooking, 'isUpdate': false},
-    );
-  }
-
-  Booking get previewBooking {
-    final date = selectedDate ?? DateTime.now();
-    final time = selectedTime ?? TimeSlot.nineAM;
-
-    return appServices.bookingService.createBookingPreview(
-      customerId: currentCustomerId,
-      shopId: widget.shop.shopId,
-      employeeServiceId: widget.service.id,
-      bookingDate: date,
-      timeSlot: time,
+      extra: {'booking': savedBooking},
     );
   }
 
@@ -121,7 +107,6 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                     onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back, color: kText),
                   ),
-                  const Icon(Icons.content_cut, color: kAccent),
                 ],
               ),
               const SizedBox(height: 20),
@@ -158,7 +143,6 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
               if (selectedEmployee != null &&
                   selectedDate != null &&
                   selectedTime != null)
-                PaymentCard(booking: previewBooking),
               const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,

@@ -1,4 +1,3 @@
-
 import 'package:barber_app/data/sample_booking.dart';
 import 'package:barber_app/theme/app_colors.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +14,11 @@ class QrCard extends StatelessWidget {
         children: [
           const Text(
             'Scan to Pay Booking Fee',
-            style: TextStyle(color: kText, fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: kText,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 14),
           Container(
@@ -46,9 +49,14 @@ class QrCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Demo payment QR',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
+          TextButton(
+            onPressed: () {
+              print('download');
+            },
+            child: const Text(
+              'Download payment QR',
+              style: TextStyle(color: Colors.grey, fontSize: 12),
+            ),
           ),
         ],
       ),

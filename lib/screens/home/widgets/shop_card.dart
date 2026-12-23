@@ -94,7 +94,7 @@ class ShopCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   '${formatHour(shop.openHour)} - ${formatHour(shop.closeHour)}',
-                  style: const TextStyle(color: kTextMuted, fontSize: 12),
+                  style: const TextStyle(color: Colors.black, fontSize: 12),
                 ),
               ],
             ),

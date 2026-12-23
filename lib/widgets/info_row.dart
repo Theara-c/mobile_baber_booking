@@ -24,7 +24,7 @@ class InfoRow extends StatelessWidget {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(color: kTextMuted, fontSize: 14),
+            style: const TextStyle(color: Colors.black, fontSize: 14),
           ),
         ),
       ],

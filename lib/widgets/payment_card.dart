@@ -2,11 +2,9 @@ import 'package:barber_app/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../models/booking.dart';
-import 'app_card.dart';
 
 class PaymentCard extends StatelessWidget {
   final Booking booking;
-  // True once the booking fee has been paid.
   final bool isPaid;
 
   const PaymentCard({
@@ -17,8 +15,7 @@ class PaymentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
+    return  Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
@@ -38,7 +35,6 @@ class PaymentCard extends StatelessWidget {
           const Divider(color: Colors.grey, height: 24),
           _paymentRow('Remaining Amount', booking.remainingFee, isBold: true),
         ],
-      ),
     );
   }
 

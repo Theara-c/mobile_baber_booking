@@ -1,4 +1,3 @@
-
 import 'package:barber_app/models/booking.dart';
 import 'package:barber_app/services/app_service.dart';
 import 'package:barber_app/theme/app_colors.dart';
@@ -11,12 +10,10 @@ import 'widgets/qr_card.dart';
 
 class BookingConfirmScreen extends StatefulWidget {
   final Booking booking;
-  final bool isUpdate;
 
   const BookingConfirmScreen({
     super.key,
     required this.booking,
-    this.isUpdate = false,
   });
 
   @override
@@ -25,33 +22,47 @@ class BookingConfirmScreen extends StatefulWidget {
 
 class _BookingConfirmScreenState extends State<BookingConfirmScreen> {
   late Booking booking;
-
+  bool isLoading = false; 
   @override
   void initState() {
     super.initState();
     booking = widget.booking;
   }
 
-  void confirmPayment() {
+  Future<void> confirmPayment() async {
+    setState(() => isLoading = true);
+
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+
     final paid = appServices.bookingService.confirmPayment(
       customerId: currentCustomerId,
       bookingId: booking.id,
     );
 
+    setState(() {
+      isLoading = false;
+      if (paid != null) booking = paid;
+    });
+
     if (paid == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not confirm payment.')),
       );
-      return;
     }
-
-    setState(() {
-      booking = paid;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return const Scaffold(
+        backgroundColor: kBackground,
+        body: Center(
+          child: CircularProgressIndicator(color: kAccent),
+        ),
+      );
+    }
+
     final isPending = booking.status == BookingStatus.pending;
 
     return Scaffold(
@@ -83,9 +94,8 @@ class _BookingConfirmScreenState extends State<BookingConfirmScreen> {
               const SizedBox(height: 20),
               BookingStatusCard(
                 status: booking.status,
-                isUpdate: widget.isUpdate,
               ),
-              // The QR code is only needed until the booking fee is paid.
+              // user need to pay to completed the booking or left it pending
               if (isPending) const QrCard(),
               const SizedBox(height: 20),
               PaymentCard(booking: booking, isPaid: !isPending),

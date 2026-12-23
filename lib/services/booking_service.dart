@@ -1,6 +1,3 @@
-
-
-
 import 'package:barber_app/models/booking.dart';
 import 'package:barber_app/models/employee.dart';
 import 'package:barber_app/models/menu_item.dart';
@@ -28,7 +25,7 @@ class BookingService {
   }
 
 
-  // Get time slots that fit the shop, employee, service and existing bookings.
+  // get free time slot
   List<TimeSlot> getAvailableTimeSlots({
     required String shopId,
     required String employeeId,
@@ -76,35 +73,6 @@ class BookingService {
     return availableSlots;
   }
 
-  // Build a temporary booking for displaying the payment breakdown.
-  Booking createBookingPreview({
-    required String customerId,
-    required String shopId,
-    required String employeeServiceId,
-    required DateTime bookingDate,
-    required TimeSlot timeSlot,
-  }) {
-    final service = appServices.shopService.getMenuItemById(employeeServiceId)!;
-    final start = DateTime(
-      bookingDate.year,
-      bookingDate.month,
-      bookingDate.day,
-      timeSlot.hour,
-    );
-
-    return Booking(
-      id: 'preview',
-      customerId: customerId,
-      shopId: shopId,
-      menuItemId: service.id,
-      totalFee: service.price,
-      status: BookingStatus.confirmed,
-      bookingDate: bookingDate,
-      timeSlot: timeSlot,
-      endDate: start.add(service.duration),
-    );
-  }
-
   // 1. Create booking
   Booking? createBooking({
     required String customerId,
@@ -114,15 +82,15 @@ class BookingService {
     required DateTime bookingDate,
     required TimeSlot timeSlot,
   }) {
-    // Check customer
+    // check customer
     var customer = customerService.getCustomerById(customerId);
     if (customer == null) return null;
 
-    // Check shop
+    // check shop
     var shop = appServices.shopService.getShopById(shopId);
     if (shop == null) return null;
 
-    // Find customer-selected service
+    // find seleted service
     var selectedServices = shop.menuItems.where(
       (service) => service.id == employeeServiceId,
     );
@@ -131,7 +99,7 @@ class BookingService {
 
     var service = selectedServices.first;
 
-    // Find customer-selected employee
+    //find selected employee
     var employee = _findEmployee(shop, employeeId);
     if (employee == null) return null;
 
@@ -242,17 +210,17 @@ class BookingService {
 
     var oldBooking = bookings[index];
 
-    // Check booking belongs to customer
+    // does it belong to his or not
     if (oldBooking.customerId != customerId) return null;
 
-    // Only confirmed bookings can be updated
+    // only confirmed bookings can be updated
     if (oldBooking.status != BookingStatus.confirmed) return null;
 
-    // Find original shop
+    // find original shop
     var shop = appServices.shopService.getShopById(oldBooking.shopId);
     if (shop == null) return null;
 
-    // Find customer-selected service
+    // find customer selected service
     var selectedServices = shop.menuItems.where(
       (service) => service.id == employeeServiceId,
     );
@@ -273,7 +241,7 @@ class BookingService {
       timeSlot.hour,
     );
 
-    // Calculate new end time
+    // create enddate
     DateTime endDate = startDate.add(service.duration);
 
     // Check same-day appointment
@@ -288,8 +256,7 @@ class BookingService {
       return null;
     }
 
-    // Check employee availability
-    // Ignore current booking during conflict checking
+    // check available baber
     if (!_isEmployeeAvailable(
       employee,
       startDate,
@@ -306,8 +273,6 @@ class BookingService {
       shopId: oldBooking.shopId,
       employeeId: employee.id,
       menuItemId: service.id,
-      // Keep the original price when the service is unchanged, so the
-      // booking fee the customer already paid is not charged again.
       totalFee: oldBooking.menuItemId == service.id
           ? oldBooking.totalFee
           : service.price,
@@ -322,7 +287,7 @@ class BookingService {
     return updatedBooking;
   }
 
-  // 5. Confirm the booking fee was paid (pending -> confirmed)
+  //c change booking status from pending to completed
   Booking? confirmPayment({
     required String customerId,
     required String bookingId,
@@ -430,16 +395,16 @@ class BookingService {
     String? excludeBookingId,
   }) {
     for (var booking in bookings) {
-      // Ignore cancelled bookings
-      if (booking.status == BookingStatus.cancelled) continue;
+      // ignore cancelled and pending bookings
+      if (booking.status != BookingStatus.confirmed  ) continue;
 
-      // Ignore booking being updated
+      // ignore booking being updated
       if (booking.id == excludeBookingId) continue;
 
-      // Check employee
+      // check employee
       if (booking.employeeId != employeeId) continue;
 
-      // Check overlapping time
+      // check overlapping time
       bool isOverlapping =
           startDate.isBefore(booking.endDate) &&
           endDate.isAfter(booking.startDate);

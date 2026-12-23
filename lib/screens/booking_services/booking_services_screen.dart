@@ -59,7 +59,7 @@ class BookingServicesScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A4D3B),
+                  color: kSurface,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -78,7 +78,7 @@ class BookingServicesScreen extends StatelessWidget {
           
                     Text(
                       '${menuItem.duration.inMinutes} minutes',
-                      style: const TextStyle(color: Colors.grey, fontSize: 14),
+                      style: const TextStyle(color: Colors.black, fontSize: 14),
                     ),
           
                     const SizedBox(height: 12),
@@ -86,7 +86,7 @@ class BookingServicesScreen extends StatelessWidget {
                     Text(
                       '\$${menuItem.price.toStringAsFixed(2)}',
                       style: const TextStyle(
-                        color: Color(0xFFC9A24A),
+                        color: Colors.black,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -106,7 +106,8 @@ class BookingServicesScreen extends StatelessWidget {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFC9A24A),
+                    side: BorderSide(),
+                    backgroundColor: kBackground,
                     foregroundColor: kText,
                     padding: const EdgeInsets.symmetric(vertical: 15),
                   ),

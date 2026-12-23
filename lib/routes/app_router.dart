@@ -38,7 +38,7 @@ final GoRouter appRouter = GoRouter(
       },
     ),
 
-    // // booking service
+    // booking service
     GoRoute(
       path: '/booking-services',
       name: 'bookingServices',
@@ -52,7 +52,7 @@ final GoRouter appRouter = GoRouter(
       },
     ),
 
-    // // book appointment
+    // book appointment
     GoRoute(
       path: '/book-appointment',
       name: 'bookAppointment',
@@ -67,7 +67,7 @@ final GoRouter appRouter = GoRouter(
       },
     ),
 
-    // // booking comfirmationp
+    // booking comfirmationp
     GoRoute(
       path: '/booking-confirm',
       name: 'bookingConfirm',
@@ -76,11 +76,10 @@ final GoRouter appRouter = GoRouter(
 
         return BookingConfirmScreen(
           booking: data['booking'] as Booking,
-          isUpdate: data['isUpdate'] as bool? ?? false,
         );
       },
     ),
-    // // booking history
+    // booking history
     GoRoute(
       path: '/booking-history',
       name: 'bookingHistory',

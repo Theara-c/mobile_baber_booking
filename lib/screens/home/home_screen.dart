@@ -95,7 +95,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(color: Colors.grey, fontSize: 16),
                         ),
                         Text(
-                          'Welcome, "Sophearak"',
+                          'Welcome, "Ly"',
                           style: const TextStyle(
                             color: kText,
                             fontSize: 22,
@@ -139,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           : 'Find your barber shop',
                       style: const TextStyle(
                         color: kText,
-                        fontSize: 22,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -159,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         });
                       },
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
                     FilterRow(
                       selectedFilter: selectedFilter,
                       onFilterChanged: (value) {

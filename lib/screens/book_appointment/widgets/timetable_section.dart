@@ -100,6 +100,7 @@ class TimetableSection extends StatelessWidget {
               final isAvailable = availableTimes.contains(slot);
 
               return ChoiceChip(
+                showCheckmark: false,
                 label: Text(formatHour(slot.hour)),
                 selected: isSelected,
                 onSelected: isAvailable ? (_) => onTimeSelect(slot) : null,
@@ -115,11 +116,6 @@ class TimetableSection extends StatelessWidget {
                 ),
               );
             }).toList(),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Greyed-out times are already booked or unavailable.',
-            style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
         ],
       ],
